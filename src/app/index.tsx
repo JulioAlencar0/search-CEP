@@ -10,30 +10,22 @@ import {
   TouchableWithoutFeedback,
   View,
 } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 interface EnderecoData {
   cep: string;
-  address_type: string;
-  address_name: string;
   address: string;
   state: string;
   district: string;
-  lat: string;
-  lng: string;
   city: string;
-  city_ibge: string;
-  ddd: string;
 }
 
 export default function Index() {
-
   const [cep, setCep] = useState("");
   const [endereco, setEndereco] = useState<EnderecoData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const buscarCep = async () => {
-    if (cep.length < 8) {
+    if (cep.length < 8 || cep.length > 8) {
       setError("Digite um CEP válido com 8 números.");
       setEndereco(null);
       return;
@@ -55,23 +47,54 @@ export default function Index() {
       setEndereco(null);
     }
   };
+  
+
+  function resetar() {
+    setCep("");
+    setEndereco(null);
+  }
 
   return (
-    <KeyboardAwareScrollView>
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <View style={styles.container}>
-        <StatusBar 
-        backgroundColor="darkblue"
-        barStyle="dark-content" 
-        translucent={false} 
-      />
-        <Image
-          style={styles.logoImage}
-          source={require("../assets/logo.svg")}
-        />
+        <View style={styles.resetarBox}>
+        <TouchableOpacity onPress={resetar}>
+          <Text style={{ color: "#000000ff", fontSize: 14, fontWeight: "700" }}>
+            Resetar
+          </Text>
+        </TouchableOpacity>
+      </View>
+        <StatusBar backgroundColor="darkblue" barStyle="dark-content" />
+
+        {/* Logo ou Resultado */}
+        {endereco ? (
+          <View style={styles.resultado}>
+            <Text style={styles.resultadoTitulo}>Resultado da busca</Text>
+            <Text style={styles.resultadoTexto}>📍 CEP: {endereco.cep}</Text>
+            <Text style={styles.resultadoTexto}>🏠 Rua: {endereco.address}</Text>
+            <Text style={styles.resultadoTexto}>🗺️ Bairro: {endereco.district}</Text>
+            <Text style={styles.resultadoTexto}>🌆 Cidade: {endereco.city}</Text>
+            <Text style={styles.resultadoTexto}>🛣️ Estado: {endereco.state}</Text>
+          </View>
+        ) : (
+          <Image
+            style={styles.logoImage}
+            source={require("../assets/logo.svg")} 
+          />
+        )}
+
+        {/* Caixa de input e textos */}
         <View style={styles.boxText}>
-          <Text style={styles.searchCep}> Search Zip Code*</Text>
-          <Text style={styles.title}>Turn numbers into information</Text>
-          <Text style={styles.subtitle}>Enter your zip code and find out more.</Text>
+          {!endereco && (
+            <>
+              <Text style={styles.searchCep}>Search Zip Code*</Text>
+              <Text style={styles.title}>Turn numbers into information</Text>
+              <Text style={styles.subtitle}>
+                Enter your zip code and find out more.
+              </Text>
+            </>
+          )}
+
           <TextInput
             style={styles.input}
             placeholder="Enter here"
@@ -80,98 +103,139 @@ export default function Index() {
             value={cep}
             onChangeText={setCep}
             placeholderTextColor={"#6f6969cc"}
-          ></TextInput>
+          />
+
+          {error && <Text style={styles.error}>{error}</Text>}
+
           <TouchableOpacity onPress={buscarCep} style={styles.btn}>
             <Text style={styles.search}>Search</Text>
           </TouchableOpacity>
         </View>
-
-         {error && <Text style={styles.error}>{error}</Text>}
-
-      {endereco && (
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-          <View style={styles.resultado}>
-            <Text>CEP: {endereco.cep}</Text>
-            <Text>Rua: {endereco.address}</Text>
-            <Text>Bairro: {endereco.district}</Text>
-            <Text>Cidade: {endereco.city}</Text>
-            <Text>Estado: {endereco.state}</Text>
-          </View>
-        </TouchableWithoutFeedback>
-      )}
       </View>
-    </KeyboardAwareScrollView>
+    </TouchableWithoutFeedback>
   );
 }
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F6F6F6",
     alignItems: "center",
     justifyContent: "center",
+    padding: 20,
   },
+
   logoImage: {
-    width: 286,
-    height: 356,
-    marginTop: 100,
-  },
-  searchCep:{
-    top: 30,
-    fontSize: 20,
-    fontWeight: 800,
+    width: 250,
+    height: 250,
+    marginBottom: 30,
+    resizeMode: "contain",
   },
 
   boxText: {
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: "#A2D5C6",
-    width: 415,
+    width: "100%",
     borderRadius: 15,
-    top: 120,
-    paddingBottom: 150,
+    padding: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+
+  searchCep: {
+    fontSize: 20,
+    fontWeight: "bold",
+    marginBottom: 10,
   },
 
   title: {
-    top: -50,
     fontSize: 18,
-    fontWeight: 600,
+    fontWeight: "600",
     marginBottom: 3,
-    marginTop: 100,
   },
 
   subtitle: {
-    top: -50,
     fontSize: 16,
-    fontWeight: 400,
+    fontWeight: "400",
     marginBottom: 25,
+    textAlign: "center",
+    color: "#333",
   },
 
   input: {
-    top: -50,
-    backgroundColor: "#F6F6F6",
+    backgroundColor: "#FFF",
     textAlign: "center",
-    justifyContent: "center",
-    width: 290,
+    width: "90%",
     height: 50,
-    fontSize: 20,
-    fontWeight: 500,
-    marginBottom: 25,
+    fontSize: 18,
+    fontWeight: "500",
+    marginBottom: 10,
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#ddd",
   },
 
   btn: {
-    top: -50,
     backgroundColor: "#CFFFE2",
-    width: 290,
+    width: "90%",
     height: 50,
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 8,
+    marginTop: 10,
   },
 
   search: {
     color: "#000000ff",
-    fontSize: 24,
-    fontWeight: 600,
+    fontSize: 20,
+    fontWeight: "600",
+  },
+
+  resultado: {
+    backgroundColor: "#ffffff",
+    padding: 20,
+    borderRadius: 12,
+    marginBottom: 30,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 3,
+    width: "100%",
+  },
+
+  resultadoTitulo: {
+    fontSize: 20,
+    fontWeight: "bold",
+    marginBottom: 15,
+    textAlign: "center",
+    color: "#2E3A59",
+  },
+
+  resultadoTexto: {
+    fontSize: 16,
+    marginBottom: 8,
+    color: "#333",
+  },
+
+  error: {
+    color: "red",
+    marginTop: 5,
+    fontSize: 14,
+    fontWeight: "500",
+  },
+
+  resetarBox: {
+    position: "absolute",
+    top: 60,
+    right: 20,
+    width: 80,
+    height: 35,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#CFFFE2",
+    borderRadius: 8,
   },
 });
