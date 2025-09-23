@@ -1,15 +1,61 @@
 import { Image } from "expo-image";
+import React, { useState } from "react";
 import {
+  Keyboard,
   StatusBar,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View,
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
+interface EnderecoData {
+  cep: string;
+  address_type: string;
+  address_name: string;
+  address: string;
+  state: string;
+  district: string;
+  lat: string;
+  lng: string;
+  city: string;
+  city_ibge: string;
+  ddd: string;
+}
+
 export default function Index() {
+
+  const [cep, setCep] = useState("");
+  const [endereco, setEndereco] = useState<EnderecoData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const buscarCep = async () => {
+    if (cep.length < 8) {
+      setError("Digite um CEP válido com 8 números.");
+      setEndereco(null);
+      return;
+    }
+
+    try {
+      const response = await fetch(`https://cep.awesomeapi.com.br/json/${cep}`);
+      const data = await response.json();
+
+      if (data?.status === 400) {
+        setError("CEP não encontrado.");
+        setEndereco(null);
+      } else {
+        setEndereco(data);
+        setError(null);
+      }
+    } catch (err) {
+      setError("Erro ao buscar CEP.");
+      setEndereco(null);
+    }
+  };
+
   return (
     <KeyboardAwareScrollView>
       <View style={styles.container}>
@@ -31,12 +77,28 @@ export default function Index() {
             placeholder="Enter here"
             keyboardType="numeric"
             returnKeyType="done"
+            value={cep}
+            onChangeText={setCep}
             placeholderTextColor={"#6f6969cc"}
           ></TextInput>
-          <TouchableOpacity style={styles.btn}>
+          <TouchableOpacity onPress={buscarCep} style={styles.btn}>
             <Text style={styles.search}>Search</Text>
           </TouchableOpacity>
         </View>
+
+         {error && <Text style={styles.error}>{error}</Text>}
+
+      {endereco && (
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <View style={styles.resultado}>
+            <Text>CEP: {endereco.cep}</Text>
+            <Text>Rua: {endereco.address}</Text>
+            <Text>Bairro: {endereco.district}</Text>
+            <Text>Cidade: {endereco.city}</Text>
+            <Text>Estado: {endereco.state}</Text>
+          </View>
+        </TouchableWithoutFeedback>
+      )}
       </View>
     </KeyboardAwareScrollView>
   );
