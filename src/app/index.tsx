@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import {
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -12,6 +13,11 @@ export default function Index() {
   return (
     <KeyboardAwareScrollView>
       <View style={styles.container}>
+        <StatusBar 
+        backgroundColor="darkblue"
+        barStyle="dark-content" 
+        translucent={false} 
+      />
         <Image
           style={styles.logoImage}
           source={require("../assets/logo.svg")}
@@ -22,8 +28,9 @@ export default function Index() {
           <Text style={styles.subtitle}>Enter your zip code and find out more.</Text>
           <TextInput
             style={styles.input}
-            placeholder="Enter your Zip Code here"
+            placeholder="Enter here"
             keyboardType="numeric"
+            returnKeyType="done"
             placeholderTextColor={"#6f6969cc"}
           ></TextInput>
           <TouchableOpacity style={styles.btn}>
@@ -66,7 +73,7 @@ const styles = StyleSheet.create({
     top: -50,
     fontSize: 18,
     fontWeight: 600,
-    marginBottom: 7,
+    marginBottom: 3,
     marginTop: 100,
   },
 
