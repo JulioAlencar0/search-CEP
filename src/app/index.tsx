@@ -26,7 +26,7 @@ export default function Index() {
 
   const buscarCep = async () => {
     if (cep.length < 8 || cep.length > 8) {
-      setError("Digite um CEP válido com 8 números.");
+      setError("Enter a zipcode valid with 8 numbers.");
       setEndereco(null);
       return;
     }
@@ -60,7 +60,7 @@ export default function Index() {
         <View style={styles.resetarBox}>
         <TouchableOpacity onPress={resetar}>
           <Text style={{ color: "#000000ff", fontSize: 14, fontWeight: "700" }}>
-            Resetar
+            Reset
           </Text>
         </TouchableOpacity>
       </View>
